@@ -69,3 +69,6 @@ validate private API access, routing, monitoring and Gateway API end-to-end.
 References: [Managed Gateway API](https://learn.microsoft.com/en-us/azure/aks/managed-gateway-api),
 [Istio Gateway API](https://learn.microsoft.com/en-us/azure/aks/istio-gateway-api),
 [Istio limitations](https://learn.microsoft.com/en-us/azure/aks/istio-about).
+# aks module
+
+Placeholder for reusable Azure aks infrastructure. Resources, inputs, and outputs will be added during implementation.
