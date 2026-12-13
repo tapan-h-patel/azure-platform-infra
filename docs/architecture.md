@@ -1,5 +1,42 @@
 # Architecture
 
+The lab private DNS root is under platform/management/lab/private-dns. For the
+lab its configuration targets Management until a reviewed Connectivity migration;
+zones and VNet links have one owner, separate from endpoint DNS zone groups.
+
+The app1 development Key Vault root owns the app resource group, RBAC-enabled
+vault and private endpoint; its separate identity root receives the vault ID as
+an input. The DNS zone and subnet remain centrally owned, with a configurable
+zone group to avoid conflicting with policy ownership.
+The lab root also assigns the existing platform administrator group the Key
+Vault Administrator data-plane role at the vault scope.
+
+Application workload identities and Key Vault RBAC use a dedicated Terraform
+module and app-specific state; Kubernetes service accounts and secret mounts
+remain in aks-git-ops. Federation binds each identity to the cluster OIDC issuer
+and the precise namespace and service account subject.
+
+The AKS lab config enables Azure Policy and the Key Vault Secrets Provider CSI
+add-ons; policy assignments, vault access and workload mounts remain separate.
+An optional Argo CD extension bootstrap creates an Entra OIDC application and
+federated credentials; the lab inputs enable it with an HTTPS URL. Git
+repository connection, initial Application and ingress remain separate work.
+An external Istio Gateway API ingress and a dedicated certificate-sync workload
+identity are being prepared. End-to-end TLS is required; the HTTP route is not
+included until backend TLS verification is configured. The gateway certificate is synchronized from Key Vault into a
+Kubernetes TLS secret, which must be protected through Kubernetes RBAC.
+
+The lab AKS root at platform/management/lab/aks calls the reusable AKS module and
+uses a distinct state key; application and gateway manifests remain in aks-git-ops.
+The lab's local AKS inputs target the Management subscription temporarily for
+testing; the root remains configurable for a separate workload subscription.
+
+The AKS module supports private clusters with CNI Overlay/Cilium and central private
+DNS; the initial lab selects a public API and no private zone. Egress is configurable
+(load balancer initially). It configures managed Istio, managed Gateway API CRDs and Container
+Insights only when explicitly enabled; it is disabled in the lab. The network, DNS links and application gateway manifests are external
+dependencies. Azure deployment and AzureRM/AzAPI updates remain unverified.
+
 ## ALZ adoption configuration
 
 An alternative Azure DevOps bootstrap is prepared under alz/azure-devops; the
@@ -146,3 +183,15 @@ The user has not reviewed/deployed the single-subscription hub-spoke reference.
 The target connected profile uses central AVNM/IPAM with spokes in their own
 subscriptions. The reference's static CIDRs/manual peerings do not implement that
 service. No networking configuration or live state was changed during design work.
+# Lab virtual network
+
+`platform/management/lab/network` composes the reusable VNet and resource-group
+modules in its own state. The initial lab inputs target the Management
+subscription and reserve separate AKS node and private endpoint subnets.
+The lab VNet uses 10.224.0.0/12 with separate /16 node, /24 private endpoint
+and /23 ingress subnets; this lab-specific range is outside the earlier platform
+address pool baseline and needs an overlap check before deployment.
+Its ID can be supplied to the private DNS root; the AKS root looks up the node
+subnet using an AzureRM provider for the network subscription. Peering, routing,
+NSGs, firewall and endpoints are separate responsibilities and are not created
+by this root.
