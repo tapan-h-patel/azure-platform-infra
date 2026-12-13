@@ -35,6 +35,11 @@ current subscription roots create subscriptions and management group placement.
 - [modules/management-group](modules/management-group/README.md): reusable tenant hierarchy building block for foundational platform components.
 - [modules/management-group-with-access](modules/management-group-with-access/README.md): creates a management group with its scoped access.
 - [modules/scope-access](modules/scope-access/README.md): creates security groups and Azure role bindings for an explicit scope.
+- [modules/aks](modules/aks/README.md): private AKS with managed Istio and Gateway API, pending Azure deployment validation.
+- [modules/workload-identity](modules/workload-identity/README.md): per-workload Azure identity, federation and Key Vault access.
+- [modules/key-vault](modules/key-vault/README.md): reusable vault with optional private endpoint and central DNS integration.
+- [modules/private-dns-zone](modules/private-dns-zone/README.md): reusable private DNS zone and VNet links.
+- [platform/management/lab](platform/management/lab/README.md): Management-subscription lab roots for networking, DNS, AKS, Key Vault and identity.
 - .github/workflows: future Terraform PR checks.
 - docs/architecture.md: architecture and decisions.
 - [docs/naming-convention.md](docs/naming-convention.md): resource naming patterns, examples, and tags.
@@ -105,3 +110,10 @@ pins remain explicit configuration. The environments/lab placeholder currently
 has no module calls or deployment inputs.
 
 The foundation additionally pins AzureAD 3.9.0. See [scope-based access](docs/access-model.md) for naming, role inheritance and membership ownership.
+# Lab VNet
+
+The [lab network root](platform/management/lab/network/README.md) calls the reusable
+VNet module to create a standalone lab VNet and configurable subnets.
+
+See the [Argo CD lab recreation guide](docs/argocd-lab-recreation.md) for the
+current cluster, certificate, identity and gateway setup.

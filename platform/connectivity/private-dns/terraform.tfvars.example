@@ -1,0 +1,26 @@
+# Replace the sample VNet and subscription IDs before planning.
+tenant_id                  = "00000000-0000-0000-0000-000000000000"
+deployment_subscription_id = "11111111-1111-1111-1111-111111111111"
+resource_group_name        = "rg-dns-shared-uks-001"
+location                   = "uksouth"
+tags = {
+  environment = "shared"
+  managed_by  = "terraform"
+  owner       = "platform-team"
+  workload    = "private-dns"
+}
+zones = {
+  key_vault = { name = "privatelink.vaultcore.azure.net" }
+  storage_blob = { name = "privatelink.blob.core.windows.net" }
+  container_registry = { name = "privatelink.azurecr.io" }
+  aks_api_uksouth = { name = "privatelink.uksouth.azmk8s.io" }
+}
+virtual_network_links = {
+  workload = {
+    name                 = "vnetlink-workload"
+    virtual_network_id   = "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-spoke"
+    registration_enabled = false
+    resolution_policy    = "Default"
+    tags                 = {}
+  }
+}

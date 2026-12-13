@@ -1,0 +1,23 @@
+tenant_id                     = "00000000-0000-0000-0000-000000000000"
+deployment_subscription_id    = "11111111-1111-1111-1111-111111111111"
+identity_name                 = "id-gateway-example-dev-uks-001"
+resource_group_name           = "rg-aks-example-dev-uks-001" # Existing identity resource group.
+location                      = "uksouth"
+federated_credential_name     = "fic-argocd-gateway"
+oidc_issuer_url               = "https://REPLACE_WITH_AKS_OIDC_ISSUER/REPLACE/"
+kubernetes_namespace          = "argocd"
+service_account_name          = "argocd-tls-sync"
+federated_credential_audience = ["api://AzureADTokenExchange"]
+identity_principal_type       = "ServicePrincipal"
+key_vault_role_assignments = {
+  certificate_read = {
+    scope                = "/subscriptions/22222222-2222-2222-2222-222222222222/resourceGroups/rg-vault/providers/Microsoft.KeyVault/vaults/kv-example"
+    role_definition_name = "Key Vault Certificate User"
+  }
+}
+tags = {
+  environment = "dev"
+  managed_by  = "terraform"
+  workload    = "argocd-gateway"
+  owner       = "platform-team"
+}
